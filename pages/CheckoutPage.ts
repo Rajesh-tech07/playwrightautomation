@@ -13,6 +13,7 @@ export class CheckoutPage {
   readonly expiryMonth: Locator;
   readonly paybutton: Locator;
   readonly confirmationMessage: Locator;
+  readonly downloadInvoice: Locator;
 
   constructor(readonly page: Page) {
     this.deliveryAddress = page.locator('#address_delivery');
@@ -26,6 +27,7 @@ export class CheckoutPage {
     this.expiryMonth = page.locator('input[name="expiry_month"]');
     this.paybutton = page.locator('#submit');
     this.confirmationMessage = page.getByRole('heading', { name: 'Order Placed!', exact: true });
+    this.downloadInvoice = page.getByRole('link', { name: 'Download Invoice', exact: true });
   }
 
   async expectAddressDetails(user: SignUpCredentials) {
@@ -91,4 +93,12 @@ export class CheckoutPage {
     await expect(this.confirmationMessage).toHaveText('Order Placed!');
   }
 
+  async downloadAndVerifyInvoice() {
+    const [download] = await Promise.all([
+      this.page.waitForEvent('download'),
+      this.downloadInvoice.click(),
+    ]);
+
+    expect(await download.failure()).toBeNull();
+  }
 }

@@ -21,3 +21,11 @@ test('Test Case 11: Verify Subscription in Cart page', async ({ page, homePage }
     await homePage.expectsubscription();
 
 });
+
+test.only('Test Case 18: View Category Products', async ({ page, homePage }) => {
+    await homePage.expectSideBar();
+    await homePage.getWomenSubCat('Dress ');
+    await homePage.expectCatTitle('Women -  Dress Products')
+    await homePage.getMenSubCat('Jeans ')
+    await homePage.expectCatTitle(' Men -  Jeans Products')
+})

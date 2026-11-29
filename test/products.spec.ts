@@ -33,3 +33,10 @@ test('Test Case 9: Search Product', async ({ page, productsPage }) => {
   await productsPage.expectSearchResults(expectedProductNames);
 });
 
+test.only('Test Case 19: View & Cart Brand Products', async ({ page, homePage, productsPage }) => {
+  await homePage.viewProdcut();
+  await expect(productsPage.brandSideBar).toBeVisible();
+  await productsPage.verifyBrandProducts('Babyhug');
+  await productsPage.expectbrandTitle('Babyhug')
+});
+
