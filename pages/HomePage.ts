@@ -8,9 +8,13 @@ export class HomePage {
     readonly successAlert: Locator;
     readonly cardlink: Locator;
     readonly productmenu: Locator
+    readonly signupLoginLink: Locator;
+
 
 
     constructor(page: Page) {
+        this.signupLoginLink = page.getByRole('link', { name: 'Signup / Login' });
+
 
         this.footerText = page.getByText('Subscription');
         this.emailfield = page.locator('#susbscribe_email');
@@ -41,5 +45,10 @@ export class HomePage {
 
     async viewProdcut() {
         await this.productmenu.click();
+    }
+
+    async signUplogin() {
+
+        await this.signupLoginLink.click();
     }
 }

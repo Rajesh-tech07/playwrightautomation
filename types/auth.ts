@@ -26,3 +26,13 @@ export interface ContactFormDetails {
   message: string;
   subject: string;
 }
+
+export interface PaymentDetails {
+  name: string;
+  card_number: number;
+  cvv: number;
+  expiry_month: number;
+  expiry_year: number;
+
+
+}

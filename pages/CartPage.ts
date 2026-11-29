@@ -5,12 +5,14 @@ export class cartPage {
     readonly cartRows: Locator;
     readonly proceedTocheckoutbutton: Locator;
     readonly registerlink: Locator;
+    readonly emptyCart: Locator;
 
     constructor(readonly page: Page) {
         this.cardlink = page.locator('#cartModal').getByRole('link', { name: 'View Cart', exact: true });
         this.cartRows = page.locator('#cart_info_table tbody tr');
         this.proceedTocheckoutbutton = page.getByText('Proceed To Checkout');
         this.registerlink = page.getByRole('link', { name: 'Register / Login' });
+        this.emptyCart = page.locator('#empty_cart');
     }
 
     async Viewcart() {
@@ -39,5 +41,15 @@ export class cartPage {
     async registeraccount() {
         await this.registerlink.click();
     }
+
+    async removeCartItems() {
+        const initialCount = await this.cartRows.count();
+
+        for (let remaining = initialCount; remaining > 0; remaining--) {
+            await this.cartRows.first().locator('.cart_quantity_delete').click();
+            await expect(this.cartRows).toHaveCount(remaining - 1);
+        }
+    }
+
 
 }
