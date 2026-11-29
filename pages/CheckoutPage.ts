@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import type { SignUpCredentials } from '../types/auth';
+import type { PaymentDetails, SignUpCredentials } from '../types/auth';
 
 export class CheckoutPage {
   readonly deliveryAddress: Locator;
@@ -12,6 +12,8 @@ export class CheckoutPage {
   readonly expiryyear: Locator;
   readonly expiryMonth: Locator;
   readonly paybutton: Locator;
+  readonly confirmationMessage: Locator;
+  readonly downloadInvoice: Locator;
 
   constructor(readonly page: Page) {
     this.deliveryAddress = page.locator('#address_delivery');
@@ -24,6 +26,8 @@ export class CheckoutPage {
     this.expiryyear = page.locator('input[name="expiry_year"]');
     this.expiryMonth = page.locator('input[name="expiry_month"]');
     this.paybutton = page.locator('#submit');
+    this.confirmationMessage = page.getByRole('heading', { name: 'Order Placed!', exact: true });
+    this.downloadInvoice = page.getByRole('link', { name: 'Download Invoice', exact: true });
   }
 
   async expectAddressDetails(user: SignUpCredentials) {
@@ -68,17 +72,33 @@ export class CheckoutPage {
     await expect(this.page).toHaveURL(/\/payment/);
   }
 
-  async enterCardDetails(name: string, card_number: number, cvv: number, expiry_month: number, expiry_year: number
+  async enterCardDetails(data: PaymentDetails
   ) {
 
-    await this.namefield.fill(name);
-    await this.cardnumber.fill(card_number.toString());
-    await this.cvv.fill(cvv.toString());
-    await this.expiryMonth.fill(expiry_month.toString());
-    await this.expiryyear.fill(expiry_year.toString());
+    await this.namefield.fill(data.name);
+    await this.cardnumber.fill(data.card_number.toString());
+    await this.cvv.fill(data.cvv.toString());
+    await this.expiryMonth.fill(data.expiry_month.toString());
+    await this.expiryyear.fill(data.expiry_year.toString());
+
+  }
+
+  async completetPayment() {
     await this.paybutton.click();
 
   }
 
 
+  async expectOrderConfirmation() {
+    await expect(this.confirmationMessage).toHaveText('Order Placed!');
+  }
+
+  async downloadAndVerifyInvoice() {
+    const [download] = await Promise.all([
+      this.page.waitForEvent('download'),
+      this.downloadInvoice.click(),
+    ]);
+
+    expect(await download.failure()).toBeNull();
+  }
 }

@@ -19,6 +19,10 @@ export class ProductsPage {
   readonly productQuantity: Locator;
   readonly addToCartButton: Locator;
   readonly viewCart: Locator;
+  readonly brandSideBar: Locator;
+  readonly brandNames: Locator;
+  readonly brandTitle: Locator;
+
 
   constructor(readonly page: Page) {
     this.productsLink = page.getByRole('link', { name: 'Products' });
@@ -42,6 +46,11 @@ export class ProductsPage {
     this.productQuantity = page.locator('#quantity');
     this.addToCartButton = page.getByText('Add to cart')
     this.viewCart = page.getByRole('link', { name: 'View Cart' });
+
+    this.brandSideBar = page.locator('.brands_products');
+    this.brandNames = page.locator('.brands-name');
+    this.brandTitle = page.locator('h2.title.text-center')
+
   }
 
   async openProducts() {
@@ -113,6 +122,16 @@ export class ProductsPage {
 
   async viewcart() {
     await this.viewCart.click();
+  }
+
+  async verifyBrandProducts(Brandtext: string) {
+    this.brandNames.getByRole('link', { name: Brandtext }).click();
+  }
+
+  async expectbrandTitle(Brandtext: string) {
+    await expect(this.brandTitle).toContainText(Brandtext);
+    await expect(this.productList.first()).toBeVisible();
+
   }
 }
 

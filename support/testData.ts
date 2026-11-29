@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import * as XLSX from 'xlsx';
-import type { ContactFormDetails, LoginCredentials, SignUpCredentials } from '../types/auth';
+import { PaymentDetails, type ContactFormDetails, type LoginCredentials, type SignUpCredentials } from '../types/auth';
+import { error } from 'node:console';
 
 const workbook = XLSX.readFile(resolve(__dirname, '../UserData.xlsx'));
 
@@ -48,4 +49,22 @@ export function readContactData(): ContactFormDetails {
   if (!details) throw new Error('No contact info found in the contactus sheet');
 
   return details;
+}
+
+export function readCreditCardData(): PaymentDetails {
+  const worksheet = workbook.Sheets['cards'];
+  if (!worksheet)
+    throw new Error(' cards sheet not found');
+
+  const cardDetails = XLSX.utils.sheet_to_json<PaymentDetails>(worksheet, {
+    defval: '',
+    raw: false,
+
+  });
+
+  const cards = cardDetails[0];
+  if (!cards) throw new Error('No card data found in the cards sheet');
+
+  return cards;
+
 }
